@@ -1,6 +1,5 @@
-import type { IncomingMessage, ServerResponse } from 'http';
 import app from './app';
-import { ensureDbInitialized, initDb, pool } from './config/db';
+import { initDb, pool } from './config/db';
 import { env } from './config/env';
 
 async function main(): Promise<void> {
@@ -27,7 +26,4 @@ if (!process.env.VERCEL) {
   });
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  await ensureDbInitialized();
-  app(req as Parameters<typeof app>[0], res as Parameters<typeof app>[1]);
-}
+export default app;
