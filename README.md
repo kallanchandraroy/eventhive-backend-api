@@ -28,7 +28,7 @@ cp .env.example .env
 Update `.env` with your PostgreSQL connection string and JWT secret, then run:
 
 ```bash
-npm run dev        localhost:5000)
+npm run dev        localhost:5000
 ```
 
 Other scripts:
