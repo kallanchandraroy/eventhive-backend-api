@@ -4,7 +4,7 @@ REST API for an event and ticket booking platform built with Express, TypeScript
 
 ## Links
 
-- **Live API:**  
+- **Live API:** https://eventhive-backend-api.vercel.app/
 - **Repository:** https://github.com/kallanchandraroy/eventhive-backend-api
 - **Interview Video:** 
 
@@ -28,15 +28,14 @@ cp .env.example .env
 Update `.env` with your PostgreSQL connection string and JWT secret, then run:
 
 ```bash
-npm run dev        # development (tsx watch on http://localhost:5000)
+npm run dev        localhost:5000)
 ```
 
 Other scripts:
 
 ```bash
-npm run typecheck  # TypeScript check
-npm run build      # bundle with tsup into dist/
-npm start          # run compiled dist/server.js
+npm run build      
+npm start          
 ```
 
 Database tables (`users`, `events`, `bookings`) and indexes are created automatically on startup via `CREATE TABLE IF NOT EXISTS`.
@@ -45,7 +44,7 @@ Database tables (`users`, `events`, `bookings`) and indexes are created automati
 
 ```env
 PORT=5000
-DATABASE_URL=postgresql://postgres.sapiveulmyrbfpfuydfv:[YOUR-DATABASE-PASSWORD]@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
+DATABASE_URL=postgresql://postgres.sapiveulmyrbfpfuydfv:4ir6VwCQDNIlvhDX@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
 JWT_SECRET=2PnNaClYifbie3fgs1IY7IhRuT5zVX8Ay8f0xb5iJj1
 JWT_EXPIRES_IN=7d
 ```
