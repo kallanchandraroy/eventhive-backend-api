@@ -7,11 +7,11 @@ export class AppError extends Error {
   public readonly statusCode: number;
   public readonly errors?: FieldError[];
 
-  constructor(message: string, statusCode: number, errors?: FieldError[]) {
+  constructor(statusCode: number, message: string, errors?: FieldError[]) {
     super(message);
     this.name = 'AppError';
     this.statusCode = statusCode;
     this.errors = errors;
-    Object.setPrototypeOf(this, new.target.prototype); 
+    Object.setPrototypeOf(this, new.target.prototype);
   }
 }
