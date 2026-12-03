@@ -3,101 +3,6 @@ import { createRequire } from 'module'; const require = createRequire(import.met
 // src/app.ts
 import express from "express";
 
-// src/utils/AppError.ts
-var AppError = class extends Error {
-  statusCode;
-  errors;
-  constructor(statusCode, message, errors) {
-    super(message);
-    this.name = "AppError";
-    this.statusCode = statusCode;
-    this.errors = errors;
-    Object.setPrototypeOf(this, new.target.prototype);
-  }
-};
-
-// src/middleware/error.middleware.ts
-var notFoundHandler = (req, res) => {
-  res.status(404).json({
-    success: false,
-    message: `Route ${req.method} ${req.originalUrl} not found`
-  });
-};
-var errorHandler = (err, _req, res, _next) => {
-  if (err instanceof AppError) {
-    res.status(err.statusCode).json({
-      success: false,
-      message: err.message,
-      ...err.errors ? { errors: err.errors } : {}
-    });
-    return;
-  }
-  if (err?.type === "entity.parse.failed") {
-    res.status(400).json({ success: false, message: "Request body contains invalid JSON" });
-    return;
-  }
-  if (typeof err?.status === "number" && err.status >= 400 && err.status < 500) {
-    res.status(err.status).json({ success: false, message: "Invalid request" });
-    return;
-  }
-  if (err?.code === "23505") {
-    res.status(409).json({ success: false, message: "Resource already exists" });
-    return;
-  }
-  if (err?.code === "23514" || err?.code === "22003" || err?.code === "22P02") {
-    res.status(400).json({ success: false, message: "Invalid input" });
-    return;
-  }
-  console.error("Unhandled error:", err);
-  res.status(500).json({ success: false, message: "Internal server error" });
-};
-
-// src/modules/auth/auth.routes.ts
-import { Router } from "express";
-
-// src/middleware/validate.middleware.ts
-function formatIssues(error) {
-  return error.issues.map((issue) => {
-    const field = issue.path.map(String).join(".") || "body";
-    let message = issue.message;
-    if (issue.code === "invalid_type") {
-      const expected = issue.expected;
-      if (/undefined/.test(issue.message)) {
-        message = "Is required";
-      } else if (expected === "string" || expected === "number") {
-        message = `Must be a ${expected}`;
-      } else {
-        message = "Invalid value";
-      }
-    }
-    return { field, message };
-  });
-}
-var validate = (schema, source = "body") => (req, _res, next) => {
-  const input = source === "body" ? req.body ?? {} : req[source];
-  const result = schema.safeParse(input);
-  if (!result.success) {
-    throw new AppError(400, "Validation Error", formatIssues(result.error));
-  }
-  if (source === "body") {
-    req.body = result.data;
-  }
-  next();
-};
-
-// src/utils/response.ts
-function sendSuccess(res, statusCode, message, data) {
-  return res.status(statusCode).json({
-    success: true,
-    message,
-    data
-  });
-}
-
-// src/modules/auth/auth.service.ts
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-
 // src/config/db.ts
 import { Pool } from "pg";
 
@@ -204,6 +109,101 @@ function ensureDbInitialized() {
   }
   return dbInitPromise;
 }
+
+// src/utils/AppError.ts
+var AppError = class extends Error {
+  statusCode;
+  errors;
+  constructor(statusCode, message, errors) {
+    super(message);
+    this.name = "AppError";
+    this.statusCode = statusCode;
+    this.errors = errors;
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+};
+
+// src/middleware/error.middleware.ts
+var notFoundHandler = (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Route ${req.method} ${req.originalUrl} not found`
+  });
+};
+var errorHandler = (err, _req, res, _next) => {
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({
+      success: false,
+      message: err.message,
+      ...err.errors ? { errors: err.errors } : {}
+    });
+    return;
+  }
+  if (err?.type === "entity.parse.failed") {
+    res.status(400).json({ success: false, message: "Request body contains invalid JSON" });
+    return;
+  }
+  if (typeof err?.status === "number" && err.status >= 400 && err.status < 500) {
+    res.status(err.status).json({ success: false, message: "Invalid request" });
+    return;
+  }
+  if (err?.code === "23505") {
+    res.status(409).json({ success: false, message: "Resource already exists" });
+    return;
+  }
+  if (err?.code === "23514" || err?.code === "22003" || err?.code === "22P02") {
+    res.status(400).json({ success: false, message: "Invalid input" });
+    return;
+  }
+  console.error("Unhandled error:", err);
+  res.status(500).json({ success: false, message: "Internal server error" });
+};
+
+// src/modules/auth/auth.routes.ts
+import { Router } from "express";
+
+// src/middleware/validate.middleware.ts
+function formatIssues(error) {
+  return error.issues.map((issue) => {
+    const field = issue.path.map(String).join(".") || "body";
+    let message = issue.message;
+    if (issue.code === "invalid_type") {
+      const expected = issue.expected;
+      if (/undefined/.test(issue.message)) {
+        message = "Is required";
+      } else if (expected === "string" || expected === "number") {
+        message = `Must be a ${expected}`;
+      } else {
+        message = "Invalid value";
+      }
+    }
+    return { field, message };
+  });
+}
+var validate = (schema, source = "body") => (req, _res, next) => {
+  const input = source === "body" ? req.body ?? {} : req[source];
+  const result = schema.safeParse(input);
+  if (!result.success) {
+    throw new AppError(400, "Validation Error", formatIssues(result.error));
+  }
+  if (source === "body") {
+    req.body = result.data;
+  }
+  next();
+};
+
+// src/utils/response.ts
+function sendSuccess(res, statusCode, message, data) {
+  return res.status(statusCode).json({
+    success: true,
+    message,
+    data
+  });
+}
+
+// src/modules/auth/auth.service.ts
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 // src/modules/auth/auth.repository.ts
 var PUBLIC_COLUMNS = "id, name, email, role, created_at, updated_at";
@@ -768,6 +768,10 @@ app.use(express.json());
 app.get("/", (_req, res) => {
   res.status(200).json({ success: true, message: "EventHive API is running", data: null });
 });
+app.use("/api/v1", async (_req, _res, next) => {
+  await ensureDbInitialized();
+  next();
+});
 app.use("/api/v1/auth", auth_routes_default);
 app.use("/api/v1/events", event_routes_default);
 app.use("/api/v1/bookings", booking_routes_default);
@@ -796,11 +800,8 @@ if (!process.env.VERCEL) {
     process.exit(1);
   });
 }
-async function handler(req, res) {
-  await ensureDbInitialized();
-  app_default(req, res);
-}
+var server_default = app_default;
 export {
-  handler as default
+  server_default as default
 };
 //# sourceMappingURL=server.mjs.map
