@@ -84,8 +84,8 @@ Register as `attendee` (default) or `organizer`.
 
 ```json
 {
-  "name": "Sarah Connor",
-  "email": "sarah@eventhive.com",
+  "name": "Kallan Chandra Roy",
+  "email": "kallan@eventhive.com",
   "password": "securePassword123",
   "role": "organizer"
 }
@@ -96,7 +96,7 @@ Register as `attendee` (default) or `organizer`.
 #### `POST /api/v1/auth/login`
 ```json
 {
-  "email": "sarah@eventhive.com",
+  "email": "kallan@eventhive.com",
   "password": "securePassword123"
 }
 ```
